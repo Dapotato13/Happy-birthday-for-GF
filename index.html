@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Birthday Surprise 💖</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial;
+  overflow: hidden;
+  background: linear-gradient(-45deg,#ff9a9e,#fad0c4,#fbc2eb,#a18cd1);
+  background-size: 400% 400%;
+  animation: bg 10s ease infinite;
+}
+
+@keyframes bg {
+  0% {background-position:0% 50%;}
+  50% {background-position:100% 50%;}
+  100% {background-position:0% 50%;}
+}
+
+/* floating hearts */
+.heart {
+  position: absolute;
+  color: rgba(255,255,255,0.7);
+  animation: float 6s linear infinite;
+  font-size: 18px;
+}
+
+@keyframes float {
+  from {transform: translateY(100vh);}
+  to {transform: translateY(-10vh);}
+}
+
+/* HOME */
+.page {
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.card {
+  background: white;
+  padding: 25px;
+  border-radius: 20px;
+  text-align: center;
+  width: 300px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+}
+
+button {
+  background: #ff6f91;
+  border: none;
+  padding: 10px 20px;
+  color: white;
+  border-radius: 20px;
+  cursor: pointer;
+}
+
+/* STORY */
+#storyPage {
+  display: none;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* wrapper */
+.wrapper {
+  display: flex;
+  width: 700vw;
+  height: 100vh;
+  transition: transform 0.4s ease;
+}
+
+/* EACH SLIDE (FIXED CENTER) */
+.story {
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+/* POLAROID BIGGER */
+.polaroid {
+  width: 340px;
+  height: 440px;
+  background: white;
+  padding: 12px;
+  border-radius: 14px;
+  perspective: 1000px;
+  cursor: pointer;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+}
+
+/* FLIP */
+.flip {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  transform-style: preserve-3d;
+  transition: 0.6s;
+}
+
+.flip.flipped {
+  transform: rotateY(180deg);
+}
+
+.front, .back {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+}
+
+/* IMAGE */
+.front img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+/* BACK TEXT (READABLE) */
+.back {
+  background: #fff0f5;
+  transform: rotateY(180deg);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 20px;
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+/* NAV */
+.nav {
+  position: absolute;
+  bottom: 40px;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+/* FINAL PAGE */
+#finalPage {
+  display: none;
+  height: 100vh;
+  justify-content: center;
+  align-items: center;
+}
+
+.finalBox {
+  background: white;
+  padding: 30px;
+  border-radius: 20px;
+  max-width: 400px;
+  text-align: center;
+  box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+  animation: pop 1s ease;
+}
+
+@keyframes pop {
+  from {transform: scale(0.5); opacity:0;}
+  to {transform: scale(1); opacity:1;}
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- MUSIC -->
+<audio id="bgm" loop>
+  <source src="song.mp3" type="audio/mpeg">
+</audio>
+
+<!-- HOME -->
+<div class="page" id="home">
+  <div class="card">
+    <h2>Happy Birthday ❤️</h2>
+    <p>A surprise made for you</p>
+    <button onclick="openStory()">Open 🎁</button>
+  </div>
+</div>
+
+<!-- STORY -->
+<div id="storyPage">
+<div class="wrapper" id="wrapper"></div>
+
+<div class="nav">
+  <button onclick="prev()">⬅</button>
+  <button onclick="next()">➡</button>
+  <button onclick="goFinal()">💌 End</button>
+</div>
+</div>
+
+<!-- FINAL -->
+<div id="finalPage">
+  <div class="finalBox">
+    <h2>Happy Birthday Baby 💖</h2>
+    <p>
+      I may not always say it perfectly, but I’m really grateful for you.  
+      Every moment with you means a lot to me.  
+      I hope today makes you feel loved, special, and appreciated.  
+      Happy birthday Baby ❤️
+    </p>
+    <button onclick="restart()">Go Back 🔁</button>
+  </div>
+</div>
+
+<script>
+
+let index = 0;
+
+const messages = [
+"You don’t even try, but you still steal my attention. Happy birthday, baby. ❤️",
+"My favorite face, my favorite smile, my favorite person. 🥺",
+"I still choose you in every version of my day. 💕",
+"Nothing fancy, just you and me—and that’s enough. ❤️",
+"Thanks for being my calm in the chaos.💖",
+"Happy birthday, baby. I’m glad it’s you. ✨",
+"Happy Birthday baby 💝"
+];
+
+/* BUILD SLIDES */
+const wrapper = document.getElementById("wrapper");
+
+for(let i=1;i<=7;i++){
+  wrapper.innerHTML += `
+  <div class="story" onclick="flip(${i-1})">
+    <div class="polaroid">
+      <div class="flip" id="f${i-1}">
+        <div class="front">
+          <img src="images/pic${i}.jpg">
+        </div>
+        <div class="back">${messages[i-1]}</div>
+      </div>
+    </div>
+  </div>
+  `;
+}
+
+/* OPEN */
+function openStory(){
+  document.getElementById("home").style.display="none";
+  document.getElementById("storyPage").style.display="block";
+  document.getElementById("bgm").play();
+  index = 0;
+  update();
+}
+
+/* SWIPE */
+function next(){
+  index = Math.min(index + 1, 6);
+  update();
+}
+
+function prev(){
+  index = Math.max(index - 1, 0);
+  update();
+}
+
+function update(){
+  wrapper.style.transform = `translateX(-${index * 100}vw)`;
+}
+
+/* FLIP */
+function flip(i){
+  document.getElementById("f"+i).classList.toggle("flipped");
+}
+
+/* FINAL */
+function goFinal(){
+  document.getElementById("storyPage").style.display="none";
+  document.getElementById("finalPage").style.display="flex";
+}
+
+function restart(){
+  location.reload();
+}
+
+/* FLOAT HEARTS */
+for(let i=0;i<25;i++){
+  let h = document.createElement("div");
+  h.className="heart";
+  h.innerHTML="❤️";
+  h.style.left = Math.random()*100 + "vw";
+  h.style.animationDuration = (3+Math.random()*5)+"s";
+  document.body.appendChild(h);
+}
+
+</script>
+
+</body>
+</html>
